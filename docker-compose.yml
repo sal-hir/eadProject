@@ -133,9 +133,12 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
         VITE_MERCHANT_API_URL: ${VITE_MERCHANT_API_URL:-http://localhost:4001}
+        VITE_PARCEL_API_URL: ${VITE_PARCEL_API_URL:-http://localhost:4002}
         VITE_COURIER_API_URL: ${VITE_COURIER_API_URL:-http://localhost:4003}
         VITE_DISPATCH_API_URL: ${VITE_DISPATCH_API_URL:-http://localhost:8080}
         VITE_ADMIN_API_URL: ${VITE_ADMIN_API_URL:-http://localhost:4009}
+        VITE_NOTIFICATION_URL: ${VITE_NOTIFICATION_URL:-}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:4000}
     ports:
       - "3000:80"
     depends_on:
