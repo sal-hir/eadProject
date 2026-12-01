@@ -130,7 +130,7 @@ export const publicServices = {
 
     // 1. First try Member 3's tracking service if running
     try {
-      const response = await trackingApi.get(`/tracking/${encodeURIComponent(normalized)}`);
+      const response = await trackingApi.get(`/tracking/${encodeURIComponent(normalized)}`, { silent: true });
       if (response?.data) {
         return response.data;
       }
@@ -142,7 +142,7 @@ export const publicServices = {
 
     // 2. Query real parcel-service (PostgreSQL Neon database)
     try {
-      const pRes = await parcelApi.get(`/parcels/tracking/${encodeURIComponent(normalized)}`);
+      const pRes = await parcelApi.get(`/parcels/tracking/${encodeURIComponent(normalized)}`, { silent: true });
       if (pRes?.data) {
         const d = pRes.data;
         const events = (d.statusHistory || []).map((h) => ({
@@ -186,7 +186,7 @@ export const publicServices = {
    */
   aiChat: async (message, history = []) => {
     try {
-      const response = await trackingApi.post('/ai/chat', { message, history });
+      const response = await trackingApi.post('/ai/chat', { message, history }, { silent: true });
       if (response.data && response.data.reply) {
         return response.data;
       }
