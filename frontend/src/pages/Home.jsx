@@ -14,7 +14,7 @@ export const Home = () => {
         <div><p className="mb-5 text-xs font-bold uppercase tracking-[.2em] text-blue-700">SwiftDrop · Enterprise Courier</p>
           <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl xl:text-6xl">Deliver Anything.<br /><span className="text-blue-600">Track Everything.</span></h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">A simpler place to manage your parcel journey. Create your account, get your business ready, and explore the delivery experience taking shape at SwiftDrop.</p>
-          <div className="ui-card mt-7 p-4 sm:p-5"><TrackingSearch /><p className="mt-3 text-xs leading-5 text-slate-500">Tracking and delivery booking are not connected yet. Account registration and merchant applications are available.</p></div>
+          <div className="ui-card mt-7 p-4 sm:p-5"><TrackingSearch /><p className="mt-3 text-xs leading-5 text-slate-500">Real-time parcel tracking is live. Try sample code <span className="font-mono font-semibold text-blue-600">SWIFT-1001-LK</span> to view live updates.</p></div>
           <div className="mt-6 flex flex-wrap items-center gap-4"><Link className="ui-button ui-button-primary" to={bookingPath}>Book a Delivery<ArrowRight size={16} aria-hidden="true" /></Link><Link className="ui-button ui-button-secondary" to="/help">How it works</Link></div>
         </div><DeliveryIllustration />
       </div>
@@ -23,7 +23,7 @@ export const Home = () => {
       <div className="grid gap-5 md:grid-cols-3">{[
         [UserRound, '01', 'Create your account', 'Register as a customer and sign in with your password or an available Google account.', 'Available'],
         [Package, '02', 'Prepare your delivery', 'Parcel booking will bring pickup, destination and package details into one place.', 'Coming soon'],
-        [MapPin, '03', 'Follow the journey', 'Use your tracking reference to look up public delivery updates when tracking is connected.', 'Coming soon'],
+        [MapPin, '03', 'Follow the journey', 'Use your tracking reference to look up real-time public delivery updates.', 'Live'],
       ].map(([Icon, number, title, text, state]) => <article key={number} className="ui-card p-6"><div className="flex items-center justify-between"><Icon className="h-10 w-10 rounded-lg bg-blue-50 p-2 text-blue-600" aria-hidden="true" /><span className="text-sm font-semibold text-slate-400">{number}</span></div><h3 className="mt-5 text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{text}</p><p className="mt-4 text-xs font-semibold text-blue-700">{state}</p></article>)}</div>
     </section>
     <section className="bg-slate-900 py-12 text-white sm:py-16"><div className="public-container"><p className="section-eyebrow text-blue-300">Our services</p><h2 className="section-title text-white">For people and the businesses they build.</h2><div className="mt-8 grid gap-5 md:grid-cols-2">
