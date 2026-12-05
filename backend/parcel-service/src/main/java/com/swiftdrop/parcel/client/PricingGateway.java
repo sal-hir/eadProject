@@ -35,7 +35,7 @@ public class PricingGateway {
     public List<ZoneData> getZones(String token) {
         try {
             String response = client.get()
-                    .uri("/api/v1/admin/pricing/zones")
+                    .uri("/api/v1/admin/zones")
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                     .retrieve()
                     .body(String.class);

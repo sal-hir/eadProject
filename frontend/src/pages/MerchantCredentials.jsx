@@ -76,7 +76,8 @@ function CredentialsPanel({ merchantId }) {
       ]} />
       <div className="ui-card p-5 space-y-2 text-sm"><h2 className="font-semibold">Using your API key</h2>
         <p>Send the key from your server in the <code>X-API-Key</code> header. Never put it in a URL or frontend code.</p>
-        <p>The authentication check is <code>GET /api/v1/merchant-api/identity</code> on the Merchant API. Order submission will be available when the Merchant Orders API is integrated.</p>
+        <p>Verify the key with <code>GET /api/v1/merchant-api/identity</code>, then submit orders from your shop server to <code>POST /api/v1/merchant/orders</code> on the Merchant API.</p>
+        <p>Include a unique <code>Idempotency-Key</code> header and the order JSON. A successful submission is accepted as <code>PENDING_BOOKING</code>; parcel creation, pricing and tracking are not connected yet, so it will not dispatch a courier. See <code>docs/merchant-orders.md</code> for the request fields and response details.</p>
       </div>
     </>}
     <ConfirmDialog open={Boolean(revoking)} onClose={() => setRevoking(null)} onConfirm={revoke} title="Revoke API key?" confirmLabel="Revoke key" busy={busy} danger>

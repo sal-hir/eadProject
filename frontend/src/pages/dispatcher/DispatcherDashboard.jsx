@@ -34,6 +34,15 @@ const DispatcherDashboard = () => {
   try {
     if (!isBackgroundSync) setLoading(true);
 
+    // Refresh existing dispatch rows from Parcel Service so fees stay authoritative.
+    if (!isBackgroundSync && token) {
+      const syncRes = await fetch('http://localhost:8080/api/v1/dispatch/parcels/sync', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!syncRes.ok) console.warn('Could not sync parcel details before loading dispatch data.');
+    }
+
     // 1. Fetch parcels
     const parcelsRes = await fetch(
       'http://localhost:8080/api/v1/dispatch/parcels'
@@ -226,7 +235,7 @@ const DispatcherDashboard = () => {
   const totalSystemCapacity = courierWorkloads.length * 5;
   const totalOccupiedCapacity = courierWorkloads.reduce((acc, curr) => acc + (curr.activeDeliveriesCount || 0), 0);
   const overallCapacityUsagePct = totalSystemCapacity > 0 ? Math.round((totalOccupiedCapacity / totalSystemCapacity) * 100) : 0;
-  const totalEstimatedRevenue = allParcels.reduce((acc, curr) => acc + (curr.estimatedFee || 1500), 0);
+  const totalEstimatedRevenue = allParcels.reduce((acc, curr) => acc + (Number(curr.estimatedFee) || 0), 0);
 
   const handleAssignCourier = async (e) => {
     e.preventDefault();

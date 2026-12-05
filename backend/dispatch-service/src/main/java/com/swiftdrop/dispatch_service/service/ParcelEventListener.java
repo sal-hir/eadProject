@@ -29,6 +29,7 @@ public class ParcelEventListener {
         String trackingNumber = getString(eventData, "trackingNumber");
         String status = getString(eventData, "status");
         String eventType = getString(eventData, "eventType");
+        Object estimatedFee = eventData.get("estimatedFee");
 
         Optional<Parcel> existingParcel = parcelRepository.findBySourceParcelId(sourceParcelId);
 
@@ -51,6 +52,11 @@ public class ParcelEventListener {
         // Update tracking number when supplied
         if (trackingNumber != null && !trackingNumber.isBlank()) {
             parcel.setTrackingNumber(trackingNumber);
+        }
+        if (estimatedFee instanceof Number amount) {
+            parcel.setEstimatedFee(amount.doubleValue());
+        } else if (estimatedFee != null) {
+            parcel.setEstimatedFee(Double.parseDouble(estimatedFee.toString()));
         }
 
         if ("PARCEL_STATUS_UPDATED".equals(eventType)) {

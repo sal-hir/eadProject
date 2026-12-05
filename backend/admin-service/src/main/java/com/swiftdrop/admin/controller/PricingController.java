@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/v1/admin/pricing")
@@ -44,6 +45,14 @@ public class PricingController {
     ) {
 
         return ResponseEntity.ok(service.getById(id));
+    }
+
+    @GetMapping("/quote")
+    public ResponseEntity<PricingResponse> quote(
+            @RequestParam UUID zoneId,
+            @RequestParam BigDecimal weightKg
+    ) {
+        return ResponseEntity.ok(service.quote(zoneId, weightKg));
     }
 
     @PutMapping("/{id}")

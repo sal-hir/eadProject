@@ -38,7 +38,7 @@ const AssignedParcelsTable = ({ loading, assignedParcels }) => {
                 <span>{parcel.dropoffAddress}</span>
               </td>
               <td className="py-4 px-4 font-bold text-slate-800 text-sm">
-                LKR {(parcel.estimatedFee || 1500).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                {parcel.estimatedFee == null ? 'Fee unavailable' : `LKR ${Number(parcel.estimatedFee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
               </td>
               <td className="py-4 px-4">
                 <span className="px-3 py-1 text-xs rounded-full bg-emerald-100 text-emerald-800 font-semibold">

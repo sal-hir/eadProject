@@ -15,6 +15,10 @@ import {
   MapPinned,
   DollarSign,
   ChartNoAxesCombined,
+  PackageCheck,
+  KeyRound,
+  Webhook,
+  Code2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button, Modal } from '../components/ui';
@@ -67,6 +71,13 @@ export function navigationFor(role) {
           },
         ]
       : []),
+
+    ...(role === 'MERCHANT' ? [
+      { to: '/merchant/orders', label: 'Orders', icon: PackageCheck },
+      { to: '/merchant/credentials', label: 'API credentials', icon: KeyRound },
+      { to: '/merchant/oauth-clients', label: 'OAuth clients', icon: Code2 },
+      { to: '/merchant/webhooks', label: 'Webhooks', icon: Webhook },
+    ] : []),
 
     // Admin Navigation
     ...(role === 'ADMIN'

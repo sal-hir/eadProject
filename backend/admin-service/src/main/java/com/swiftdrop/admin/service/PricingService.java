@@ -84,6 +84,17 @@ public class PricingService {
         return toResponse(findPricing(id));
     }
 
+    @Transactional(readOnly = true)
+    public PricingResponse quote(UUID zoneId, BigDecimal weightKg) {
+        if (zoneId == null || weightKg == null || weightKg.signum() <= 0) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid zone and positive parcel weight are required");
+        }
+        return pricingRepository
+                .findFirstByZone_IdAndActiveTrueAndMinWeightLessThanEqualAndMaxWeightGreaterThanEqual(zoneId, weightKg, weightKg)
+                .map(this::toResponse)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No active pricing rule covers this zone and parcel weight"));
+    }
+
     // =========================================
     // UPDATE PRICING
     // =========================================

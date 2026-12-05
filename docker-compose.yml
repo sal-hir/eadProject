@@ -32,6 +32,7 @@ services:
   parcel-service:
     build: ./backend/parcel-service
     environment:
+      ADMIN_SERVICE_URL: http://admin-service:4009
       PARCEL_DB_URL: ${PARCEL_DB_URL:-${AUTH_DB_URL}}
       PARCEL_DB_USERNAME: ${PARCEL_DB_USER:-${AUTH_DB_USER:-swiftdrop}}
       PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:-${AUTH_DB_PASSWORD}}
@@ -49,6 +50,8 @@ services:
     depends_on:
       auth-service:
         condition: service_healthy
+      admin-service:
+        condition: service_started
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped

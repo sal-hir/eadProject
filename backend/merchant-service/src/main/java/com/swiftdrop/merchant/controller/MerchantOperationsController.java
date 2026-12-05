@@ -2,10 +2,12 @@ package com.swiftdrop.merchant.controller;
 
 import com.swiftdrop.merchant.client.IdentityGateway.Caller;
 import com.swiftdrop.merchant.dto.MerchantDtos.Envelope;
+import com.swiftdrop.merchant.dto.OrderDtos.Create;
 import com.swiftdrop.merchant.dto.WebhookDtos.*;
 import com.swiftdrop.merchant.exception.ApiFailure;
 import com.swiftdrop.merchant.service.*;
 import jakarta.validation.Valid;
+import java.net.URI;
 import java.util.*;
 import org.springframework.http.*;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,6 +24,16 @@ public class MerchantOperationsController {
         return ApplicationController.safe(orders.list(merchant,page,size));
     }
     @GetMapping("/orders/{id}") public ResponseEntity<?> order(@AuthenticationPrincipal Caller caller,@PathVariable UUID id){return ApplicationController.safe(orders.get(access.business(caller),id));}
+    @PostMapping(value="/orders",consumes=MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> createOrder(@AuthenticationPrincipal Caller caller,
+            @RequestHeader(value="Idempotency-Key",required=false) List<String> keys,@Valid @RequestBody Create request) {
+        if(keys==null || keys.size()!=1) throw new ApiFailure(400,"Exactly one Idempotency-Key header is required");
+        var result=orders.create(access.business(caller),keys.getFirst(),request);
+        return ResponseEntity.status(result.replay()?200:202).cacheControl(CacheControl.noStore())
+                .location(URI.create("/api/v1/merchants/operations/orders/"+result.order().id()))
+                .header("Idempotency-Replayed",Boolean.toString(result.replay()))
+                .body(Envelope.ok(result.order()));
+    }
     @GetMapping("/webhook") public ResponseEntity<?> settings(@AuthenticationPrincipal Caller caller){return ApplicationController.safe(hooks.settings(access.business(caller)));}
     @PutMapping("/webhook") public ResponseEntity<?> save(@AuthenticationPrincipal Caller caller,@Valid @RequestBody Update request){return ApplicationController.safe(hooks.save(access.business(caller),request));}
     @PostMapping("/webhook/rotate") public ResponseEntity<?> rotate(@AuthenticationPrincipal Caller caller){return ApplicationController.safe(hooks.rotate(access.business(caller)));}

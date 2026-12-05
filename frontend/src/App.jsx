@@ -55,6 +55,7 @@ import {
 } from './pages/MerchantOnboarding';
 import { MerchantCredentials } from './pages/MerchantCredentials';
 import { MerchantOAuthClients } from './pages/MerchantOAuthClients';
+import { MerchantOperations } from './pages/merchant/MerchantOperations';
 
 // Protected Route Guard
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -123,6 +124,8 @@ export const App = () => {
                     {/* Merchant Routes */}
                     <Route path="/merchant/credentials" element={<ProtectedRoute allowedRoles={['MERCHANT']}><MerchantCredentials /></ProtectedRoute>} />
                     <Route path="/merchant/oauth-clients" element={<ProtectedRoute allowedRoles={['MERCHANT']}><MerchantOAuthClients /></ProtectedRoute>} />
+                    <Route path="/merchant/orders" element={<ProtectedRoute allowedRoles={['MERCHANT']}><MerchantOperations section="orders" /></ProtectedRoute>} />
+                    <Route path="/merchant/webhooks" element={<ProtectedRoute allowedRoles={['MERCHANT']}><MerchantOperations section="webhooks" /></ProtectedRoute>} />
                     <Route path="/merchant/apply" element={<ProtectedRoute allowedRoles={['CUSTOMER', 'MERCHANT']}><MerchantApply /></ProtectedRoute>} />
                     <Route path="/merchant/application-status" element={<ProtectedRoute allowedRoles={['CUSTOMER', 'MERCHANT']}><MerchantStatus /></ProtectedRoute>} />
                     <Route

@@ -3,7 +3,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { merchantApi, authError } from '../api/client';
 import { PageHeader, Input, Textarea, Button, LoadingSkeleton, EmptyState, ErrorState } from '../components/ui';
 import { StatusBadge } from '../components/StatusBadge';
-import { MerchantOperations } from './merchant/MerchantOperations';
 
 export const businessFields = [
   ['businessName', 'Registered business name', true, 120], ['tradingName', 'Trading name', false, 120],
@@ -84,7 +83,12 @@ export const MerchantStatus = ({ dashboard = false }) => {
           try { setApplication((await merchantApi.post('/merchants/applications/me/resubmit', { version: application.version })).data.data); }
           catch (e) { setError(authError(e, 'Could not resubmit application')); } finally { setBusy(false); }
         }}>Resubmit application</button>}
-        {dashboard && application.status === 'APPROVED' && <div className="space-y-3"><Link to="/merchant/credentials" className="ui-button ui-button-primary">Manage API credentials</Link><MerchantOperations /></div>}
+        {dashboard && application.status === 'APPROVED' && <div className="flex flex-wrap gap-3 border-t pt-4">
+          <Link to="/merchant/orders" className="ui-button ui-button-primary">Manage orders</Link>
+          <Link to="/merchant/credentials" className="ui-button ui-button-secondary">Manage API credentials</Link>
+          <Link to="/merchant/oauth-clients" className="ui-button ui-button-secondary">Manage OAuth clients</Link>
+          <Link to="/merchant/webhooks" className="ui-button ui-button-secondary">Manage webhooks</Link>
+        </div>}
       </div>}
     {!loading && application && <button onClick={load} className="text-blue-700">Refresh status</button>}
   </section>;
