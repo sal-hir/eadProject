@@ -311,13 +311,6 @@ async function startRabbitMqConsumer() {
         await channel.bindQueue(WEBHOOK_QUEUE, EXCHANGE_NAME, rk);
       }
 
-      // Also bind directly to PARCEL_EXCHANGE for resilience
-      for (const rk of ['parcel.*', 'parcel.#', '#']) {
-        await channel.bindQueue(EMAIL_QUEUE, PARCEL_EXCHANGE, rk);
-        await channel.bindQueue(SMS_QUEUE, PARCEL_EXCHANGE, rk);
-        await channel.bindQueue(WEBHOOK_QUEUE, PARCEL_EXCHANGE, rk);
-      }
-
       logger.info(' Connected to RabbitMQ queues (Email, SMS, Webhook, DLQ)!');
       isConsumerHealthy = true;
 

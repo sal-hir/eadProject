@@ -141,27 +141,11 @@
       "arguments": {}
     },
     {
-      "source": "swiftdrop.parcel.exchange",
+      "source": "swiftdrop.events.dlx",
       "vhost": "/",
-      "destination": "swiftdrop.notifications.email",
+      "destination": "swiftdrop.dead-letter",
       "destination_type": "queue",
-      "routing_key": "parcel.#",
-      "arguments": {}
-    },
-    {
-      "source": "swiftdrop.parcel.exchange",
-      "vhost": "/",
-      "destination": "swiftdrop.notifications.sms",
-      "destination_type": "queue",
-      "routing_key": "parcel.#",
-      "arguments": {}
-    },
-    {
-      "source": "swiftdrop.parcel.exchange",
-      "vhost": "/",
-      "destination": "swiftdrop.notifications.webhook",
-      "destination_type": "queue",
-      "routing_key": "parcel.#",
+      "routing_key": "email.dlq",
       "arguments": {}
     },
     {
@@ -169,7 +153,15 @@
       "vhost": "/",
       "destination": "swiftdrop.dead-letter",
       "destination_type": "queue",
-      "routing_key": "#",
+      "routing_key": "sms.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "swiftdrop.events.dlx",
+      "vhost": "/",
+      "destination": "swiftdrop.dead-letter",
+      "destination_type": "queue",
+      "routing_key": "webhook.dlq",
       "arguments": {}
     }
   ]
