@@ -3,6 +3,7 @@ package com.swiftdrop.parcel.service;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -24,7 +25,8 @@ public class ParcelEventPublisher {
             String trackingNumber,
             String status,
             String pickupAddress,
-            String dropoffAddress) {
+            String dropoffAddress,
+            BigDecimal estimatedFee) {
 
         Map<String, Object> eventData = new HashMap<>();
 
@@ -34,6 +36,7 @@ public class ParcelEventPublisher {
         eventData.put("status", status != null ? status : "CREATED");
         eventData.put("pickupAddress", pickupAddress);
         eventData.put("dropoffAddress", dropoffAddress);
+        eventData.put("estimatedFee", estimatedFee);
 
         rabbitTemplate.convertAndSend(
                 EXCHANGE,
