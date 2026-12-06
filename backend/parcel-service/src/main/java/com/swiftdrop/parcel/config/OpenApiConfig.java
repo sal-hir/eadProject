@@ -2,9 +2,7 @@ package com.swiftdrop.parcel.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
@@ -25,12 +23,9 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("SwiftDrop Parcel Booking & Pricing Service API")
                         .description("Customer parcel booking, weight/zone-based pricing, PDF receipt generation, and parcel lifecycle management for the SwiftDrop Logistics Platform.")
-                        .version(version)
-                        .contact(new Contact().name("SwiftDrop Engineering Team").email("dev@swiftdrop.com"))
-                        .license(new License().name("Proprietary").url("https://swiftdrop.com/terms")))
+                        .version(version))
                 .servers(List.of(
-                        new Server().url(serverUrl).description("Parcel Service (Direct / Local)"),
-                        new Server().url("http://localhost:4002").description("Parcel Service Localhost Port 4002")
+                        new Server().url(serverUrl).description("Parcel Service (Direct / Local)")
                 ))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth", new SecurityScheme()
