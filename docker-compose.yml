@@ -44,6 +44,8 @@ services:
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASS:-swiftdrop_pass}
       AUTH_SERVICE_URL: http://auth-service:4000
       app.auth-url: http://auth-service:4000
+      ADMIN_SERVICE_URL: http://admin-service:4009
+      app.admin-url: http://admin-service:4009
     ports:
       - "4002:4002"
     depends_on:

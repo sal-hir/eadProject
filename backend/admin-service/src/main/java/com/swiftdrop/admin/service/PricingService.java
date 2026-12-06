@@ -4,6 +4,7 @@ package com.swiftdrop.admin.service;
 import com.swiftdrop.admin.dto.*;
 import com.swiftdrop.admin.entity.PricingRate;
 import com.swiftdrop.admin.entity.Zone;
+import com.swiftdrop.admin.exception.ApiFailure;
 import com.swiftdrop.admin.messaging.PricingEventPublisher;
 import com.swiftdrop.admin.repository.PricingRateRepository;
 import com.swiftdrop.admin.repository.ZoneRepository;
@@ -82,6 +83,35 @@ public class PricingService {
     public PricingResponse getById(UUID id) {
 
         return toResponse(findPricing(id));
+    }
+
+    // =========================================
+    // GET PRICING QUOTE FOR ZONE AND WEIGHT
+    // =========================================
+
+    @Transactional(readOnly = true)
+    public PricingResponse getQuote(
+            UUID zoneId,
+            BigDecimal weightKg
+    ) {
+
+        if (zoneId == null || weightKg == null || weightKg.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ApiFailure(
+                    400,
+                    "Valid zoneId and positive weightKg are required"
+            );
+        }
+
+        return pricingRepository.findMatchingActiveRates(zoneId, weightKg)
+                .stream()
+                .findFirst()
+                .map(this::toResponse)
+                .orElseThrow(() ->
+                        new ApiFailure(
+                                404,
+                                "No active pricing rule found for the selected zone and weight"
+                        )
+                );
     }
 
     // =========================================
