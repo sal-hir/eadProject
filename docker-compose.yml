@@ -146,7 +146,7 @@ services:
         VITE_COURIER_API_URL: ${VITE_COURIER_API_URL:-http://localhost:4003}
         VITE_DISPATCH_API_URL: ${VITE_DISPATCH_API_URL:-http://localhost:8080}
         VITE_ADMIN_API_URL: ${VITE_ADMIN_API_URL:-http://localhost:4009}
-        VITE_TRACKING_API_URL: ${VITE_TRACKING_API_URL:-/tracking-api}
+        VITE_TRACKING_API_URL: /tracking-api
     ports:
       - "3000:80"
     depends_on:
