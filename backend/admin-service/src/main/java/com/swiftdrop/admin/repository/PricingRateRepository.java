@@ -45,4 +45,10 @@ public interface PricingRateRepository
             UUID excludeId
     );
 
+    Optional<PricingRate> findFirstByZone_IdAndActiveTrueAndMinWeightLessThanEqualAndMaxWeightGreaterThanEqual(
+            UUID zoneId,
+            BigDecimal minWeight,
+            BigDecimal maxWeight
+    );
+
 }
