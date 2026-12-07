@@ -1,52 +1,54 @@
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, CheckCheck, Trash2, Package, ExternalLink, CheckCircle2, AlertTriangle, Info, AlertCircle } from 'lucide-react';
+import { Bell, CheckCheck, Trash2, Package, ExternalLink, CheckCircle2, AlertTriangle, Info, AlertCircle, Volume2, VolumeX, BellRing } from 'lucide-react';
 import { useNotificationCenter } from '../context/NotificationCenterContext';
+
+const TONE_ICONS = {
+  success: <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />,
+  error: <AlertCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />,
+  warning: <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />,
+  info: <Info className="h-4 w-4 text-[#F95716] shrink-0 mt-0.5" />,
+};
+
+const formatTimestamp = (isoString) => {
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return '';
+
+  const mins = Math.floor((Date.now() - date) / 60000);
+  if (mins < 1) return 'Just now';
+  if (mins < 60) return `${mins}m ago`;
+
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
 
 export function NotificationBellDropdown() {
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef(null);
-  const { notifications, unreadCount, markAsRead, markAllAsRead, clearAll } = useNotificationCenter();
+  const {
+    notifications,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+    clearAll,
+    soundEnabled,
+    toggleSound,
+    desktopPushEnabled,
+    requestDesktopPush,
+    playChime,
+  } = useNotificationCenter();
 
-  // Close when clicking outside
+  // Close when clicking outside (only listen while open)
   useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setOpen(false);
-      }
+    if (!open) return;
+    const closeOnOutsideClick = (e) => {
+      if (!dropdownRef.current?.contains(e.target)) setOpen(false);
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const formatTimestamp = (isoString) => {
-    try {
-      const d = new Date(isoString);
-      const now = new Date();
-      const diffMs = now - d;
-      const diffMins = Math.floor(diffMs / 60000);
-      if (diffMins < 1) return 'Just now';
-      if (diffMins < 60) return `${diffMins}m ago`;
-      const diffHours = Math.floor(diffMins / 60);
-      if (diffHours < 24) return `${diffHours}h ago`;
-      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-    } catch {
-      return '';
-    }
-  };
-
-  const getToneIcon = (tone) => {
-    switch (tone) {
-      case 'success':
-        return <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />;
-      case 'error':
-        return <AlertCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />;
-      case 'warning':
-        return <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />;
-      default:
-        return <Info className="h-4 w-4 text-[#F95716] shrink-0 mt-0.5" />;
-    }
-  };
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    return () => document.removeEventListener('mousedown', closeOnOutsideClick);
+  }, [open]);
 
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>
@@ -104,7 +106,41 @@ export function NotificationBellDropdown() {
             </div>
           </div>
 
-          {/* List of Notifications */}
+          {/* Preferences Bar */}
+          <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 bg-slate-50/80 dark:bg-white/[0.02] px-3.5 py-1.5 text-xs text-slate-500">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={toggleSound}
+                title={soundEnabled ? 'Sound alerts enabled (Click to mute)' : 'Sound alerts muted (Click to enable)'}
+                className={`flex items-center gap-1 font-medium transition ${soundEnabled ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 hover:text-slate-600'}`}
+              >
+                {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
+                <span>{soundEnabled ? 'Chime ON' : 'Muted'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={requestDesktopPush}
+                title={desktopPushEnabled ? 'Desktop alerts enabled' : 'Click to enable native desktop notifications'}
+                className={`flex items-center gap-1 font-medium transition ${desktopPushEnabled ? 'text-blue-600 dark:text-blue-400' : 'text-slate-400 hover:text-slate-700'}`}
+              >
+                <BellRing size={13} />
+                <span>{desktopPushEnabled ? 'Desktop ON' : 'Enable Desktop'}</span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={playChime}
+              title="Test chime sound"
+              className="text-[11px] text-slate-400 hover:text-[#F95716] dark:hover:text-[#F95716] transition underline cursor-pointer"
+            >
+              Test Sound
+            </button>
+          </div>
+
+          {/* Notification List */}
           <div className="max-h-[360px] overflow-y-auto divide-y divide-slate-100 dark:divide-white/5">
             {notifications.length === 0 ? (
               <div className="flex flex-col items-center justify-center p-8 text-center text-slate-400 dark:text-slate-500">
@@ -123,7 +159,7 @@ export function NotificationBellDropdown() {
                       : 'bg-[#F95716]/[0.03] hover:bg-[#F95716]/[0.07] dark:bg-white/[0.04]'
                   }`}
                 >
-                  {getToneIcon(item.tone)}
+                  {TONE_ICONS[item.tone] || TONE_ICONS.info}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <p className={`text-xs font-bold truncate ${item.read ? 'text-slate-700 dark:text-slate-300' : 'text-slate-900 dark:text-white'}`}>
@@ -138,35 +174,23 @@ export function NotificationBellDropdown() {
                     </p>
 
                     {item.link && (
-                      <div className="mt-2">
-                        <Link
-                          to={item.link}
-                          onClick={() => setOpen(false)}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-[#F95716] hover:underline"
-                        >
-                          <span>{item.trackingNumber ? `Track ${item.trackingNumber}` : 'View details'}</span>
-                          <ExternalLink size={11} />
-                        </Link>
-                      </div>
+                      <Link
+                        to={item.link}
+                        onClick={() => setOpen(false)}
+                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-[#F95716] hover:underline"
+                      >
+                        <span>{item.trackingNumber ? `Track ${item.trackingNumber}` : 'View details'}</span>
+                        <ExternalLink size={11} />
+                      </Link>
                     )}
                   </div>
-                  {!item.read && (
-                    <span className="h-2 w-2 rounded-full bg-[#F95716] shrink-0 mt-1" />
-                  )}
+                  {!item.read && <span className="h-2 w-2 rounded-full bg-[#F95716] shrink-0 mt-1" />}
                 </div>
               ))
             )}
-          </div>
-
-          {/* Footer */}
-          <div className="border-t border-slate-100 bg-slate-50/70 p-2.5 text-center dark:border-white/5 dark:bg-white/[0.02]">
-            <p className="text-[11px] text-slate-400">
-              ⚡ Real-time alerts powered by RabbitMQ & SSE
-            </p>
           </div>
         </div>
       )}
     </div>
   );
 }
-

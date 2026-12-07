@@ -9,8 +9,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import java.math.BigDecimal;
 
 @RestController
 @RequestMapping("/api/v1/admin/pricing")
@@ -36,6 +38,15 @@ public class PricingController {
     public ResponseEntity<List<PricingResponse>> getAll() {
 
         return ResponseEntity.ok(service.getAll());
+    }
+
+    @GetMapping("/quote")
+    public ResponseEntity<PricingResponse> getQuote(
+            @RequestParam UUID zoneId,
+            @RequestParam BigDecimal weightKg
+    ) {
+
+        return ResponseEntity.ok(service.getQuote(zoneId, weightKg));
     }
 
     @GetMapping("/{id}")

@@ -16,6 +16,8 @@ services:
       COURIER_SERVICE_URL: ${COURIER_SERVICE_URL:-http://courier-service:4003}
       TRACKING_SERVICE_URL: ${TRACKING_SERVICE_URL:-http://tracking-service:4004}
       NOTIFICATION_SERVICE_URL: ${NOTIFICATION_SERVICE_URL:-http://notification-service:4005}
+      PARCEL_SERVICE_URL: ${PARCEL_SERVICE_URL:-http://parcel-service:4002}
+      DISPATCH_SERVICE_URL: ${DISPATCH_SERVICE_URL:-http://dispatch-service:8080}
       MERCHANT_SERVICE_TOKEN: ${MERCHANT_SERVICE_TOKEN:?Set a random MERCHANT_SERVICE_TOKEN of at least 32 characters}
     ports:
       - "4000:4000"
@@ -30,6 +32,10 @@ services:
   parcel-service:
     build: ./backend/parcel-service
     environment:
+      ADMIN_SERVICE_URL: http://admin-service:4009
+      PARCEL_DB_URL: ${PARCEL_DB_URL:-${AUTH_DB_URL}}
+      PARCEL_DB_USERNAME: ${PARCEL_DB_USER:-${AUTH_DB_USER:-swiftdrop}}
+      PARCEL_DB_PASSWORD: ${PARCEL_DB_PASSWORD:-${AUTH_DB_PASSWORD}}
       SPRING_DATASOURCE_URL: ${PARCEL_DB_URL:-${AUTH_DB_URL}}
       SPRING_DATASOURCE_USERNAME: ${PARCEL_DB_USER:-${AUTH_DB_USER:-swiftdrop}}
       SPRING_DATASOURCE_PASSWORD: ${PARCEL_DB_PASSWORD:-${AUTH_DB_PASSWORD}}
@@ -39,11 +45,15 @@ services:
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASS:-swiftdrop_pass}
       AUTH_SERVICE_URL: http://auth-service:4000
       app.auth-url: http://auth-service:4000
+       
+      app.admin-url: http://admin-service:4009
     ports:
       - "4002:4002"
     depends_on:
       auth-service:
         condition: service_healthy
+      admin-service:
+        condition: service_started
       rabbitmq:
         condition: service_healthy
     restart: unless-stopped
@@ -133,17 +143,54 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-http://localhost:4000}
         VITE_MERCHANT_API_URL: ${VITE_MERCHANT_API_URL:-http://localhost:4001}
-        VITE_PARCEL_API_URL: ${VITE_PARCEL_API_URL:-http://localhost:4002}
         VITE_COURIER_API_URL: ${VITE_COURIER_API_URL:-http://localhost:4003}
         VITE_DISPATCH_API_URL: ${VITE_DISPATCH_API_URL:-http://localhost:8080}
         VITE_ADMIN_API_URL: ${VITE_ADMIN_API_URL:-http://localhost:4009}
-        VITE_NOTIFICATION_URL: ${VITE_NOTIFICATION_URL:-}
-        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:4000}
+        VITE_TRACKING_API_URL: ${VITE_TRACKING_API_URL:-/tracking-api}
     ports:
       - "3000:80"
     depends_on:
       auth-service:
+        condition: service_started
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  tracking-service:
+    build: ./backend/tracking-service
+    environment:
+      TRACKING_PORT: 4004
+      PORT: 4004
+      TRACKING_DB_URL: ${TRACKING_DB_URL:-${AUTH_DB_URL}}
+      TRACKING_MIGRATION_DB_URL: ${TRACKING_MIGRATION_DB_URL:-${AUTH_MIGRATION_DB_URL:-${AUTH_DB_URL}}}
+      TRACKING_DB_USER: ${TRACKING_DB_USER:-${AUTH_DB_USER:-swiftdrop}}
+      TRACKING_DB_PASSWORD: ${TRACKING_DB_PASSWORD:-${AUTH_DB_PASSWORD}}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    ports:
+      - "4004:4004"
+    depends_on:
+      redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:4004/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      start_period: 40s
+      retries: 10
     restart: unless-stopped
 
   courier-service:
@@ -235,3 +282,4 @@ volumes:
   rabbitmq_data:
   uploads_data:
   auth_postgres_data:
+  redis_data:

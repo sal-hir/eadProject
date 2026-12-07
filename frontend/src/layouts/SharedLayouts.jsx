@@ -15,11 +15,16 @@ import {
   MapPinned,
   DollarSign,
   ChartNoAxesCombined,
+  PackageCheck,
+  KeyRound,
+  Webhook,
+  Code2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Button, Modal } from '../components/ui';
 import { PublicFooter, publicLinks } from '../components/PublicWebsite';
 import { NotificationBellDropdown } from '../components/NotificationBellDropdown';
+import { AiChatDrawer } from '../components/AiChatDrawer';
 
 export const roleLabels = { CUSTOMER: 'Customer', MERCHANT: 'Merchant', COURIER: 'Courier', DISPATCHER: 'Dispatcher', ADMIN: 'Admin' };
 const dashboards = { CUSTOMER: '/customer', MERCHANT: '/merchant', COURIER: '/courier', DISPATCHER: '/admin', ADMIN: '/admin' };
@@ -38,6 +43,11 @@ export function navigationFor(role) {
     // Customer Navigation
     ...(role === 'CUSTOMER'
       ? [
+          {
+            to: '/courier',
+            label: 'Courier Board',
+            icon: Truck,
+          },
           {
             to: '/merchant/apply',
             label: 'Become a Merchant',
@@ -62,6 +72,13 @@ export function navigationFor(role) {
         ]
       : []),
 
+    ...(role === 'MERCHANT' ? [
+      { to: '/merchant/orders', label: 'Orders', icon: PackageCheck },
+      { to: '/merchant/credentials', label: 'API credentials', icon: KeyRound },
+      { to: '/merchant/oauth-clients', label: 'OAuth clients', icon: Code2 },
+      { to: '/merchant/webhooks', label: 'Webhooks', icon: Webhook },
+    ] : []),
+
     // Admin Navigation
     ...(role === 'ADMIN'
       ? [
@@ -85,7 +102,7 @@ export function navigationFor(role) {
             label: 'Pricing Management',
             icon: DollarSign,
           },
-      
+        
           {
             to: '/dispatcher/dashboard',
             label: 'Dispatch',
@@ -182,14 +199,14 @@ export function Breadcrumbs() {
 }
 const SkipLink = () => <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[110] focus:rounded-lg focus:bg-white focus:p-3 focus:text-blue-700 focus:shadow-lg">Skip to content</a>;
 export function PublicLayout({ children }) {
-  return <div className="min-h-dvh bg-slate-50 text-slate-900"><SkipLink /><TopNavbar /><main id="main-content" tabIndex={-1}>{children}</main><PublicFooter /></div>;
+  return <div className="min-h-dvh bg-[#FBF9F4] text-slate-900"><SkipLink /><TopNavbar /><main id="main-content" tabIndex={-1}>{children}</main><PublicFooter /><AiChatDrawer /></div>;
 }
 export function AuthLayout({ children }) {
   return <PublicLayout><div className="auth-content mx-auto w-full max-w-5xl px-4 py-1 sm:px-6">{children}</div></PublicLayout>;
 }
 export function PortalLayout({ children }) {
   const { user } = useAuth();
-  return <div className="min-h-dvh bg-slate-50 text-slate-900"><SkipLink /><Sidebar role={user?.role} /><div className="min-w-0 lg:pl-64"><TopNavbar portal /><Breadcrumbs /><main id="main-content" tabIndex={-1} className="portal-content mx-auto w-full max-w-screen-2xl pb-10">{children}</main></div></div>;
+  return <div className="min-h-dvh bg-[#FBF9F4] text-slate-900"><SkipLink /><Sidebar role={user?.role} /><div className="min-w-0 lg:pl-64"><TopNavbar portal /><Breadcrumbs /><main id="main-content" tabIndex={-1} className="portal-content mx-auto w-full max-w-screen-2xl pb-10">{children}</main></div><AiChatDrawer /></div>;
 }
 // Named portal boundaries share one shell and derive navigation from AuthContext.
 export const CustomerLayout = PortalLayout;
@@ -207,7 +224,7 @@ export function ApplicationLayout({ children }) {
     else { document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
   }, [pathname, hash]);
   if (['/login', '/register', '/forgot-password', '/reset-password', '/activate', '/auth/callback'].includes(pathname)) return <AuthLayout>{children}</AuthLayout>;
-  if (isAuthenticated && /^\/(customer|merchant|courier|admin|account|parcels)(\/|$)/.test(pathname)) {
+  if (isAuthenticated && /^\/(customer|merchant|courier|dispatcher|admin|account|parcels)(\/|$)/.test(pathname)) {
     const Layout = { CUSTOMER: CustomerLayout, MERCHANT: MerchantLayout, COURIER: CourierLayout, DISPATCHER: DispatcherLayout, ADMIN: AdminLayout }[user?.role] || PortalLayout;
     return <Layout>{children}</Layout>;
   }

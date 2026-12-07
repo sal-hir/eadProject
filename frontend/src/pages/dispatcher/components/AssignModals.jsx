@@ -52,10 +52,7 @@ export const SingleAssignModal = ({
             <div className="flex justify-between border-t border-slate-200 pt-1.5">
               <span className="text-slate-500">Estimated Fee:</span>
               <span className="font-bold text-slate-900">
-                LKR {(selectedParcel?.estimatedFee || 1500).toLocaleString(
-                  'en-US',
-                  { minimumFractionDigits: 2 }
-                )}
+                {selectedParcel?.estimatedFee == null ? 'Fee unavailable' : `LKR ${Number(selectedParcel.estimatedFee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
               </span>
             </div>
           </div>

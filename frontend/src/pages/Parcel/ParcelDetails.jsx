@@ -91,6 +91,9 @@ const [receiptError, setReceiptError] = useState('');
       `/parcels/${parcel.parcelId}/receipt`,
       {
         responseType: 'blob',
+        headers: {
+          Accept: 'application/pdf',
+        },
       }
     );
 

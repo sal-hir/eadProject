@@ -87,7 +87,7 @@ function OAuthPanel({ merchantId }) {
       <div className="ui-card p-5 space-y-2 text-sm"><h2 className="font-semibold">Connect your server</h2>
         <p>Request a token from <code>POST /api/v1/oauth/token</code> on the Merchant API using HTTP Basic client authentication and form field <code>grant_type=client_credentials</code>.</p>
         <p>Use the returned token in an <code>Authorization: Bearer</code> header. The identity check is <code>GET /api/v1/merchant-api/oauth/identity</code> and requires <code>merchant:read</code>.</p>
-        <p>Keep secrets and tokens on your server. Order submission will become available when the Merchant Orders API is integrated.</p>
+        <p>Keep secrets and tokens on your server. Submit orders to <code>POST /api/v1/merchant/orders</code> with the required OAuth scope and an idempotency key. Accepted orders remain pending parcel booking.</p>
       </div>
     </>}
     <ConfirmDialog open={Boolean(action)} onClose={() => setAction(null)} onConfirm={confirm}

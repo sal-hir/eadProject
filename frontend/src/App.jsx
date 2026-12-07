@@ -28,6 +28,7 @@ import { Register } from './pages/Register';
 import { ActivateAccount } from './pages/ActivateAccount';
 import { ForgotPassword, ResetPassword } from './pages/PasswordRecovery';
 import { PublicTracking } from './pages/PublicTracking';
+import { CourierDashboard } from './pages/courier/CourierDashboard';
 import { Pricing } from './pages/Pricing';
 import { Help } from './pages/Help';
 import { Contact } from './pages/Contact';
@@ -54,6 +55,7 @@ import {
 } from './pages/MerchantOnboarding';
 import { MerchantCredentials } from './pages/MerchantCredentials';
 import { MerchantOAuthClients } from './pages/MerchantOAuthClients';
+import { MerchantOperations } from './pages/merchant/MerchantOperations';
 
 // Protected Route Guard
 const ProtectedRoute = ({ children, allowedRoles }) => {
@@ -122,6 +124,8 @@ export const App = () => {
                     {/* Merchant Routes */}
                     <Route path="/merchant/credentials" element={<ProtectedRoute allowedRoles={['MERCHANT']}><MerchantCredentials /></ProtectedRoute>} />
                     <Route path="/merchant/oauth-clients" element={<ProtectedRoute allowedRoles={['MERCHANT']}><MerchantOAuthClients /></ProtectedRoute>} />
+                    <Route path="/merchant/orders" element={<ProtectedRoute allowedRoles={['MERCHANT']}><MerchantOperations section="orders" /></ProtectedRoute>} />
+                    <Route path="/merchant/webhooks" element={<ProtectedRoute allowedRoles={['MERCHANT']}><MerchantOperations section="webhooks" /></ProtectedRoute>} />
                     <Route path="/merchant/apply" element={<ProtectedRoute allowedRoles={['CUSTOMER', 'MERCHANT']}><MerchantApply /></ProtectedRoute>} />
                     <Route path="/merchant/application-status" element={<ProtectedRoute allowedRoles={['CUSTOMER', 'MERCHANT']}><MerchantStatus /></ProtectedRoute>} />
                     <Route
@@ -151,22 +155,18 @@ export const App = () => {
                       }
                     />
 
+                    {/* Courier Routes */}
+                    <Route
+                      path="/courier"
+                      element={<CourierDashboard />}
+                    />
+
                     {/* Parcel Details */}
                     <Route
                       path="/parcels/:id"
                       element={
                         <ProtectedRoute allowedRoles={['CUSTOMER', 'COURIER', 'MERCHANT', 'DISPATCHER', 'ADMIN']}>
                           <ParcelDetails />
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    {/* Courier Routes */}
-                    <Route
-                      path="/courier"
-                      element={
-                        <ProtectedRoute allowedRoles={['COURIER', 'ADMIN']}>
-                          <MilestoneUnavailable title="Courier dashboard" />
                         </ProtectedRoute>
                       }
                     />

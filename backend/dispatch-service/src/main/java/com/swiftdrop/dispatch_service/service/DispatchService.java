@@ -240,28 +240,21 @@ public class DispatchService {
                     continue;
                 }
 
-                // Avoid importing the same parcel more than once
-                if (parcelRepository.existsBySourceParcelId(dto.getParcelId())
-                        || parcelRepository.existsByTrackingNumber(dto.getTrackingNumber())) {
+                // Refresh existing records with authoritative parcel data, including the fee.
+                var existing = parcelRepository.findBySourceParcelId(dto.getParcelId());
+                if (existing.isEmpty() && parcelRepository.existsByTrackingNumber(dto.getTrackingNumber())) {
                     continue;
                 }
 
-                Parcel parcel = new Parcel();
-
-                // Do NOT set the generated Long ID.
-                // Store the original Parcel Service UUID separately.
-                parcel.setSourceParcelId(dto.getParcelId());
+                Parcel parcel = existing.orElseGet(Parcel::new);
+                if (existing.isEmpty()) {
+                    // Do NOT set the generated Long ID; retain the source UUID separately.
+                    parcel.setSourceParcelId(dto.getParcelId());
+                    parcel.setStatus(dto.getCurrentStatus() != null ? dto.getCurrentStatus() : "CREATED");
+                    parcel.setCourierId(null);
+                }
 
                 parcel.setTrackingNumber(dto.getTrackingNumber());
-
-                parcel.setStatus(
-                        dto.getCurrentStatus() != null
-                                ? dto.getCurrentStatus()
-                                : "CREATED");
-
-                // Newly imported parcels are unassigned.
-                parcel.setCourierId(null);
-
                 parcel.setPickupAddress(dto.getPickupAddress());
                 parcel.setDropoffAddress(dto.getDropoffAddress());
                 parcel.setEstimatedFee(dto.getEstimatedFee());

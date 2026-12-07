@@ -223,7 +223,12 @@ export const CreateParcel = () => {
 
       const response = await parcelApi.get(
         `/parcels/${booking.parcelId}/receipt`,
-        { responseType: 'blob' }
+        {
+          responseType: 'blob',
+          headers: {
+            Accept: 'application/pdf',
+          },
+        }
       );
 
       const pdfBlob = new Blob([response.data], { type: 'application/pdf' });

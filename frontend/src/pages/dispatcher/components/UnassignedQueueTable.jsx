@@ -117,10 +117,7 @@ const UnassignedQueueTable = ({
               </td>
 
               <td className="py-4 px-4 font-bold text-slate-800 text-sm whitespace-nowrap">
-                LKR {(parcel.estimatedFee || 1500).toLocaleString(
-                  'en-US',
-                  { minimumFractionDigits: 2 }
-                )}
+                {parcel.estimatedFee == null ? 'Fee unavailable' : `LKR ${Number(parcel.estimatedFee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
               </td>
 
               <td className="py-4 px-4">

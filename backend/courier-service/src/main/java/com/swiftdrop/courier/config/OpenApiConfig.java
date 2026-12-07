@@ -2,9 +2,7 @@ package com.swiftdrop.courier.config;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
-import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
-import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
@@ -25,12 +23,9 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("SwiftDrop Courier & Delivery Service API")
                         .description("Manages courier task boards, driver duty availability, delivery progress updates, and proof-of-delivery photo uploads.")
-                        .version(version)
-                        .contact(new Contact().name("SwiftDrop Dispatch Operations").email("dispatch@swiftdrop.com"))
-                        .license(new License().name("Proprietary").url("https://swiftdrop.com/terms")))
+                        .version(version))
                 .servers(List.of(
-                        new Server().url(serverUrl).description("Courier Service (Direct / Local)"),
-                        new Server().url("http://localhost:4003").description("Courier Service Localhost Port 4003")
+                        new Server().url(serverUrl).description("Courier Service (Direct / Local)")
                 ))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth", new SecurityScheme()

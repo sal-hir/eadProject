@@ -33,7 +33,7 @@ describe('public website and future service boundaries', () => {
   it('shows honest service availability and registration CTA on the home page', () => {
     wrap(<Home />); expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('Deliver Anything.');
     expect(screen.getByRole('link', { name: 'Book a Delivery' }).getAttribute('href')).toBe('/register');
-    expect(screen.getByText(/Tracking and delivery booking are not connected/)).toBeTruthy();
+    expect(screen.getByText(/Real-time parcel tracking is live/)).toBeTruthy();
     expect(screen.getByRole('img', { name: /parcel journey/ })).toBeTruthy();
   });
   it('uses the verified role for an authenticated home CTA', () => {
