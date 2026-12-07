@@ -143,6 +143,7 @@ services:
         VITE_COURIER_API_URL: ${VITE_COURIER_API_URL:-http://localhost:4003}
         VITE_DISPATCH_API_URL: ${VITE_DISPATCH_API_URL:-http://localhost:8080}
         VITE_ADMIN_API_URL: ${VITE_ADMIN_API_URL:-http://localhost:4009}
+        VITE_PARCEL_API_URL: ${VITE_PARCEL_API_URL:-/parcel-api}
         VITE_TRACKING_API_URL: ${VITE_TRACKING_API_URL:-/tracking-api}
     ports:
       - "3000:80"
@@ -186,7 +187,7 @@ services:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:4004/actuator/health/readiness"]
       interval: 10s
       timeout: 5s
-      start_period: 40s
+      start_period: 150s
       retries: 10
     restart: unless-stopped
 
