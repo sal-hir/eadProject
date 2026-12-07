@@ -57,14 +57,6 @@ public class PricingController {
         return ResponseEntity.ok(service.getById(id));
     }
 
-    @GetMapping("/quote")
-    public ResponseEntity<PricingResponse> quote(
-            @RequestParam UUID zoneId,
-            @RequestParam BigDecimal weightKg
-    ) {
-        return ResponseEntity.ok(service.quote(zoneId, weightKg));
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<PricingResponse> update(
             @PathVariable UUID id,
