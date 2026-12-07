@@ -227,8 +227,7 @@ export const NotificationCenterProvider = ({ children }) => {
               const isTargetUser = !targetEmail ||
                 !currentEmail ||
                 targetEmail === currentEmail ||
-                user?.role === 'ADMIN' ||
-                user?.role === 'CUSTOMER';
+                user?.role === 'ADMIN';
 
               if (isTargetUser) {
                 const statusToneMap = {
