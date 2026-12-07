@@ -108,7 +108,8 @@ public class ParcelService {
                     savedParcel.getCurrentStatus(),
                     savedParcel.getPickupAddress(),
                     savedParcel.getDropoffAddress(),
-                    savedParcel.getEstimatedFee()
+                    savedParcel.getEstimatedFee(),
+                    savedParcel.getCreatedAt() != null ? savedParcel.getCreatedAt() : java.time.Instant.now()
             );
         } catch (Exception e) {
             System.err.println("Failed to publish parcel created event to RabbitMQ: " + e.getMessage());
